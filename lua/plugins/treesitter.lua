@@ -39,6 +39,10 @@ return {
 
 		require("nvim-treesitter").install(ensure_installed)
 
+		-- Eta is HTML with `<% ... %>` template expressions. Reuse the HTML
+		-- parser so regular markup receives Tree-sitter highlighting.
+		vim.treesitter.language.register("html", "eta")
+
 		-- Start treesitter highlighting (and indentation) whenever a parser
 		-- is available for the buffer's filetype. The `main` branch no longer
 		-- enables this via opts -- it must be started per-buffer.

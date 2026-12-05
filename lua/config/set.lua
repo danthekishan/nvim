@@ -87,6 +87,15 @@ vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagn
 vim.cmd("filetype plugin indent on")
 vim.cmd("syntax enable")
 
+-- Eta templates start with `<%`, which Neovim's content detector otherwise
+-- mistakes for the unrelated Mason filetype. An explicit extension mapping
+-- takes precedence and keeps the filetype stable across reopenings.
+vim.filetype.add({
+	extension = {
+		eta = "eta",
+	},
+})
+
 -- netrw
 vim.keymap.set("n", "g;", "<cmd>Ex<CR>")
 

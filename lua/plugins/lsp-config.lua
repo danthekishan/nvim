@@ -161,6 +161,7 @@ return {
 				html = {
 					filetypes = {
 						"html",
+						"eta",
 						"javascriptreact",
 						"typescriptreact",
 					},
