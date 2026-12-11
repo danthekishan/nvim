@@ -17,8 +17,8 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 -- set and global
-require("config.set")
 require("config.global")
+require("config.set")
 
 require("lazy").setup({
 	spec = {
@@ -115,6 +115,10 @@ require("lazy").setup({
 
 local winbar = require("config.winbar")
 winbar.setup_highlights()
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("winbar_highlights", { clear = true }),
+	callback = winbar.setup_highlights,
+})
 vim.o.winbar = "%{%v:lua.require('config.winbar').get()%}"
 require("config.remap")
 require("luasnip.loaders.from_lua").load({ paths = "~/.config/nvim/lua/snippets/" })

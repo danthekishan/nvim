@@ -40,7 +40,7 @@ return {
 				float = {
 					border = "rounded",
 					source = true,
-					winblend = 15,
+					winblend = 0,
 				},
 
 				signs = {
@@ -58,13 +58,6 @@ return {
 				exclude = { "vue" },
 			},
 
-			codelens = {
-				enabled = false,
-			},
-
-			document_highlight = {
-				enabled = true,
-			},
 
 			servers = {
 				harper_ls = {
@@ -178,29 +171,14 @@ return {
 					},
 				},
 
-				-- lua_ls = {
-				-- 	settings = {
-				-- 		Lua = {
-				-- 			runtime = {
-				-- 				version = "LuaJIT",
-				-- 			},
-				--
-				-- 			workspace = {
-				-- 				checkThirdParty = false,
-				-- 				library = vim.api.nvim_get_runtime_file("lua", true),
-				-- 			},
-				--
-				-- 			hint = {
-				-- 				enable = true,
-				-- 				setType = false,
-				-- 				paramType = true,
-				-- 				paramName = "Disable",
-				-- 				semicolon = "Disable",
-				-- 				arrayIndex = "Disable",
-				-- 			},
-				-- 		},
-				-- 	},
-				-- },
+				lua_ls = {
+					settings = {
+						Lua = {
+							runtime = { version = "LuaJIT" },
+							workspace = { checkThirdParty = false },
+						},
+					},
+				},
 
 				-- emmet_ls = {
 				-- 	filetypes = {
@@ -229,7 +207,7 @@ return {
 					"shfmt",
 					"shellcheck",
 					-- "eslintd",
-					-- "lua_ls",
+					"lua-language-server",
 					"pyright",
 					"ty",
 					"vtsls",
@@ -293,13 +271,24 @@ return {
 
 					map("gw", lsp_utils.interactive_replace, "Replace interactive")
 
-					map("<leader>la", vim.lsp.buf.code_action, "Code Action")
+					-- Rust owns its enhanced hover and code-action mappings.
+					if vim.bo[bufnr].filetype ~= "rust" then
+						map("<leader>la", vim.lsp.buf.code_action, "Code Action")
 
-					map("K", function()
-						vim.lsp.buf.hover({
-							border = "rounded",
-						})
+						map("K", function()
+							vim.lsp.buf.hover({
+								border = "rounded",
+							})
 					end, "Hover")
+					end
+
+					if client and client:supports_method("textDocument/foldingRange") then
+						for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
+							vim.wo[win].foldmethod = "expr"
+							vim.wo[win].foldexpr = "v:lua.vim.lsp.foldexpr()"
+							vim.wo[win].foldlevel = 99
+						end
+					end
 
 					if opts.inlay_hints.enabled and client and client:supports_method("textDocument/inlayHint") then
 						vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })

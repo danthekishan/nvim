@@ -41,30 +41,6 @@ return { -- Collection of various small independent plugins/modules
 		-- pairs
 		require("mini.pairs").setup()
 
-		-- indenscope
-		require("mini.indentscope").setup({
-			symbol = "│",
-			options = { try_as_border = true },
-		})
-
 		require("mini.hipatterns").setup()
-
-		-- disabling mini indentscope for specific file types
-		vim.api.nvim_create_autocmd("FileType", {
-			pattern = {
-				"help",
-				"alpha",
-				"dashboard",
-				"neo-tree",
-				"lazy",
-				"mason",
-				"notify",
-				"toggleterm",
-				"lazyterm",
-			},
-			callback = function()
-				vim.b.miniindentscope_disable = true
-			end,
-		})
 	end,
 }

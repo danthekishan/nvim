@@ -100,3 +100,5 @@ vim.filetype.add({
 vim.keymap.set("n", "g;", "<cmd>Ex<CR>")
 
 vim.o.winborder = "rounded"
+vim.o.winblend = 0
+vim.o.pumblend = 0

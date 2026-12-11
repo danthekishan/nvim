@@ -26,7 +26,7 @@ return {
 		completion = {
 			documentation = {
 				auto_show = true,
-				auto_show_delay_ms = 50,
+				auto_show_delay_ms = 250,
 				treesitter_highlighting = true,
 				window = {
 					min_width = 10,
@@ -34,12 +34,12 @@ return {
 					max_height = 20,
 					border = { "🭽", "▔", "🭾", "▕", "🭿", "▁", "🭼", "▏" },
 					scrollbar = true,
-					winblend = 15,
+					winblend = 0,
 				},
 			},
 			menu = {
 				border = { "🭽", "▔", "🭾", "▕", "🭿", "▁", "🭼", "▏" },
-				winblend = 15,
+				winblend = 0,
 				draw = {
 					treesitter = { "lsp" },
 					padding = 2,
@@ -87,7 +87,7 @@ return {
 				max_height = 10,
 				border = { "🭽", "▔", "🭾", "▕", "🭿", "▁", "🭼", "▏" },
 				scrollbar = true,
-				winblend = 15,
+				winblend = 0,
 			},
 		},
 
