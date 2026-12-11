@@ -30,34 +30,21 @@ function M.get()
 	-- Check if modified
 	local modified = vim.bo[buf].modified and "%#WinBarModified# ●%*" or ""
 
-	-- Get diagnostics with better formatting
-	local diagnostics = vim.diagnostic.get(buf)
-	local error_count = 0
-	local warn_count = 0
-	local info_count = 0
-	local hint_count = 0
-	local highest_severity = nil
-
-	for _, diagnostic in ipairs(diagnostics) do
-		if diagnostic.severity == vim.diagnostic.severity.ERROR then
-			error_count = error_count + 1
-			highest_severity = "error"
-		elseif diagnostic.severity == vim.diagnostic.severity.WARN then
-			warn_count = warn_count + 1
-			if highest_severity ~= "error" then
-				highest_severity = "warn"
-			end
-		elseif diagnostic.severity == vim.diagnostic.severity.INFO then
-			info_count = info_count + 1
-			if not highest_severity or highest_severity == "hint" then
-				highest_severity = "info"
-			end
-		elseif diagnostic.severity == vim.diagnostic.severity.HINT then
-			hint_count = hint_count + 1
-			if not highest_severity then
-				highest_severity = "hint"
-			end
-		end
+	local counts = vim.diagnostic.count(buf)
+	local severity = vim.diagnostic.severity
+	local error_count = counts[severity.ERROR] or 0
+	local warn_count = counts[severity.WARN] or 0
+	local info_count = counts[severity.INFO] or 0
+	local hint_count = counts[severity.HINT] or 0
+	local highest_severity
+	if error_count > 0 then
+		highest_severity = "error"
+	elseif warn_count > 0 then
+		highest_severity = "warn"
+	elseif info_count > 0 then
+		highest_severity = "info"
+	elseif hint_count > 0 then
+		highest_severity = "hint"
 	end
 
 	-- Choose filename highlight based on severity
@@ -90,21 +77,27 @@ function M.get()
 	-- Add some padding and separators
 	local separator = diag_str ~= "" and " │ " or ""
 
-	return " " .. icon .. "%#" .. filename_hl .. "#" .. filename .. "%*" .. modified .. separator .. diag_str .. " "
+	return " " .. icon .. "%#" .. filename_hl .. "#" .. filename:gsub("%%", "%%%%") .. "%*" .. modified .. separator .. diag_str .. " "
 end
 
 -- Set up highlight groups
 function M.setup_highlights()
-	vim.api.nvim_set_hl(0, "WinBarFilename", { fg = "#cdd6f4", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarFilenameError", { fg = "#ed8796", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarFilenameWarn", { fg = "#f5a486", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarFilenameInfo", { fg = "#8bd5ca", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarFilenameHint", { fg = "#a6da95", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarModified", { fg = "#eed49e", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarError", { fg = "#ed8796", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarWarn", { fg = "#f5a486", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarInfo", { fg = "#8bd5ca", bold = true })
-	vim.api.nvim_set_hl(0, "WinBarHint", { fg = "#a6da95", bold = true })
+	local groups = {
+		WinBarFilename = "Normal",
+		WinBarFilenameError = "DiagnosticError",
+		WinBarFilenameWarn = "DiagnosticWarn",
+		WinBarFilenameInfo = "DiagnosticInfo",
+		WinBarFilenameHint = "DiagnosticHint",
+		WinBarModified = "DiagnosticWarn",
+		WinBarError = "DiagnosticError",
+		WinBarWarn = "DiagnosticWarn",
+		WinBarInfo = "DiagnosticInfo",
+		WinBarHint = "DiagnosticHint",
+	}
+	for name, source in pairs(groups) do
+		local highlight = vim.api.nvim_get_hl(0, { name = source, link = false })
+		vim.api.nvim_set_hl(0, name, { fg = highlight.fg, bold = true })
+	end
 end
 
 return M

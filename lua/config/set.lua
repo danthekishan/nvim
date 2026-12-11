@@ -97,4 +97,15 @@ vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagn
 -- Treesitter and LSP clients cannot attach.
 vim.cmd("filetype plugin indent on")
 
+-- Eta templates start with `<%`, which Neovim's content detector otherwise
+-- mistakes for the unrelated Mason filetype. An explicit extension mapping
+-- takes precedence and keeps the filetype stable across reopenings.
+vim.filetype.add({
+	extension = {
+		eta = "eta",
+	},
+})
+
 vim.o.winborder = "rounded"
+vim.o.winblend = 0
+vim.o.pumblend = 0

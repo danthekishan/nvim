@@ -25,6 +25,7 @@ return {
 		ls.filetype_extend("javascript", { "jsdoc", "next", "react" })
 		ls.filetype_extend("javascriptreact", { "html", "css" })
 		ls.filetype_extend("typescriptreact", { "html", "css" })
+		ls.filetype_extend("eta", { "html" })
 		ls.filetype_extend("lua", { "luadoc" })
 		ls.filetype_extend("python", { "pydoc" })
 		ls.filetype_extend("rust", { "rustdoc" })

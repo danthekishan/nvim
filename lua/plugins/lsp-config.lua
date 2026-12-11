@@ -46,7 +46,7 @@ return {
 				float = {
 					border = "rounded",
 					source = true,
-					winblend = 15,
+					winblend = 0,
 				},
 
 				signs = {
@@ -64,13 +64,6 @@ return {
 				exclude = { "vue" },
 			},
 
-			codelens = {
-				enabled = false,
-			},
-
-			document_highlight = {
-				enabled = true,
-			},
 
 			servers = {
 				harper_ls = {
@@ -196,6 +189,7 @@ return {
 				html = {
 					filetypes = {
 						"html",
+						"eta",
 						"javascriptreact",
 						"typescriptreact",
 					},
@@ -324,14 +318,26 @@ return {
 
 					map("gw", lsp_utils.interactive_replace, "Replace interactive")
 
-					map("<leader>la", vim.lsp.buf.code_action, "Code Action")
+					-- Rust owns its enhanced hover and code-action mappings.
+					if vim.bo[bufnr].filetype ~= "rust" then
+						map("<leader>la", vim.lsp.buf.code_action, "Code Action")
+
+						map("K", function()
+							vim.lsp.buf.hover({
+								border = "rounded",
+							})
+						end, "Hover")
+					end
+
 					map("<leader>lw", vim.lsp.buf.workspace_diagnostics, "Workspace Diagnostics")
 
-					map("K", function()
-						vim.lsp.buf.hover({
-							border = "rounded",
-						})
-					end, "Hover")
+					if client and client:supports_method("textDocument/foldingRange") then
+						for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
+							vim.wo[win].foldmethod = "expr"
+							vim.wo[win].foldexpr = "v:lua.vim.lsp.foldexpr()"
+							vim.wo[win].foldlevel = 99
+						end
+					end
 
 					if opts.inlay_hints.enabled and client and client:supports_method("textDocument/inlayHint") then
 						vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
