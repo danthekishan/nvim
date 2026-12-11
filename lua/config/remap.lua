@@ -17,6 +17,24 @@ vim.keymap.set("n", "|", ":vsplit<CR>", opts)
 vim.keymap.set("n", "=", "<C-w>=<cr>", opts)
 -- test.lua
 
+vim.keymap.set("n", "<leader>li", function()
+	if vim.bo.filetype == "python" then
+		require("conform").format({
+			async = true,
+			formatters = { "ruff_organize_imports" },
+		})
+		return
+	end
+
+	vim.lsp.buf.code_action({
+		apply = true,
+		context = {
+			only = { "source.organizeImports" },
+			diagnostics = {},
+		},
+	})
+end, { desc = "LSP: Organize Imports" })
+
 -- Create commands
 vim.keymap.set("n", "[nn", notes.new_note, { desc = "New Note" })
 vim.keymap.set("n", "[nf", notes.find_notes, { desc = "Find Note" })

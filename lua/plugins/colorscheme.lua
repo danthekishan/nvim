@@ -71,8 +71,6 @@ return {
 					LineNr = { fg = colors.surface1, bg = "NONE" },
 					EndOfBuffer = { fg = colors.surface0 },
 									IndentGuide = { fg = colors.surface0 },
-					MiniIndentscopeSymbol = { fg = colors.surface0 },
-					MiniIndentscopeSymbolOff = { fg = colors.surface0 },
 					LspReferenceText = { bg = "#1a1b2e" },
 					LspReferenceRead = { bg = "#1a1b2e" },
 					LspReferenceWrite = { bg = "#1e1f30" },
@@ -128,7 +126,9 @@ return {
 				mini = { enabled = true, indentscope_color = "" },
 			},
 		})
-		vim.cmd.colorscheme("catppuccin")
+		-- Neovim 0.12 ships a smaller built-in theme named `catppuccin`.
+		-- Use the plugin's explicit name so its integrations stay active.
+		vim.cmd.colorscheme("catppuccin-nvim")
 	end,
 }
 

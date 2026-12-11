@@ -1,5 +1,5 @@
 return {
-  'mrcjkb/rustaceanvim',
-  version = '^6', -- Recommended
-  lazy = false, -- This plugin is already lazy
+	"mrcjkb/rustaceanvim",
+	version = "^9",
+	lazy = false, -- The plugin implements native lazy-loading.
 }

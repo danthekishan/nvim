@@ -5,7 +5,6 @@ return {
 		name = "which-key",
 		config = function()
 			local wk = require("which-key")
-			local harpoon = require("harpoon")
 
 			-- ======================================
 			-- WHICH KEY MAPPINGS
@@ -13,6 +12,7 @@ return {
 
 			wk.add({
 				{ "<leader>s", group = "⚡ [S]earch and Replace" },
+				{ "<leader>d", group = "🗄️ [D]atabase" },
 
 				-- explorer
 				{
@@ -23,61 +23,10 @@ return {
 					desc = "Explorer",
 				},
 
-				-- harpoon
-				{
-					"ga",
-					function()
-						harpoon:list():add()
-					end,
-					desc = "🎣 Harpoon Mark [A]dd",
-				},
-				{
-					"gH",
-					function()
-						harpoon.ui:toggle_quick_menu(harpoon:list())
-					end,
-					desc = "🎣 [H]arpoon List",
-				},
-
 				-- find
 				{ "<leader>f", group = "🔍 [F]ind" },
-				{
-					"<leader>fj",
-					function()
-						require("flash").jump()
-					end,
-					desc = "⚡ Flash [J]ump",
-				},
-				{
-					"<leader>ft",
-					function()
-						require("flash").treesitter()
-					end,
-					desc = "🌳 Flash [T]reesitter",
-				},
-				{
-					"<leader>fT",
-					function()
-						require("flash").treesitter_search()
-					end,
-					desc = "🔍 Flash [T]reesitter Search",
-				},
-
 				-- lsp
 				{ "<leader>l", group = "🧠 [L]SP" },
-				{
-					"<leader>li",
-					function()
-						vim.lsp.buf.code_action({
-							apply = true,
-							context = {
-								only = { "source.organizeImports" },
-								diagnostics = {},
-							},
-						})
-					end,
-					desc = "📦 Organize [I]mports",
-				},
 
 				-- buffer
 				{ "<leader>b", group = "📑 [B]uffers" },
@@ -99,6 +48,14 @@ return {
 						end
 					end,
 					desc = "🗑️ Delete Buffer",
+				},
+				{
+					"<leader>bu",
+					function()
+						vim.cmd.packadd("nvim.undotree")
+						vim.cmd.Undotree()
+					end,
+					desc = "Undo Tree",
 				},
 				{ "[b", "<cmd>bprevious<cr>", desc = "Prev Buffer" },
 				{ "]b", "<cmd>bnext<cr>", desc = "Next Buffer" },

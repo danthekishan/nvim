@@ -2,6 +2,12 @@ local lsp_utils = require("utils.lsp-utils")
 
 return {
 	{
+		"mason-org/mason.nvim",
+		cmd = "Mason",
+		opts = {},
+	},
+
+	{
 		"folke/lazydev.nvim",
 		event = { "BufReadPost", "BufNewFile" },
 		ft = "lua",
@@ -19,7 +25,7 @@ return {
 		event = { "BufReadPost", "BufNewFile" },
 
 		dependencies = {
-			"williamboman/mason.nvim",
+			"mason-org/mason.nvim",
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 			"saghen/blink.cmp",
 			{ "j-hui/fidget.nvim", opts = {} },
@@ -77,7 +83,36 @@ return {
 
 				-- ty: Astral's fast Rust type checker (preview). Owns Python
 				-- diagnostics in the hybrid setup. Toggle live with <leader>uy.
-				ty = {},
+				ty = {
+					handlers = {
+						-- Neovim 0.12.2 bug: on workspace/diagnostic/refresh it only runs a
+						-- workspace pull and drops results for open buffers, so cross-file
+						-- fixes stay stale until the other buffer changes. Re-pull open
+						-- buffers ourselves. Fixed upstream in Neovim master; remove then.
+						["workspace/diagnostic/refresh"] = function(err, result, ctx)
+							local client = vim.lsp.get_client_by_id(ctx.client_id)
+							if client then
+								for bufnr in pairs(client.attached_buffers) do
+									vim.lsp.diagnostic._refresh(bufnr, ctx.client_id)
+								end
+							end
+							return vim.lsp.diagnostic.on_refresh(err, result, ctx)
+						end,
+					},
+					settings = {
+						ty = {
+							-- Check the whole workspace, not just open files.
+							diagnosticMode = "workspace",
+							-- Editor-side override; doesn't touch project pyproject.toml.
+							configuration = {
+								rules = {
+									["possibly-unresolved-reference"] = "warn",
+									["possibly-missing-attribute"] = "warn",
+								},
+							},
+						},
+					},
+				},
 				-- eslintd= {},
 				zls = {},
 				expert = {},
@@ -177,29 +212,28 @@ return {
 					},
 				},
 
-				-- lua_ls = {
-				-- 	settings = {
-				-- 		Lua = {
-				-- 			runtime = {
-				-- 				version = "LuaJIT",
-				-- 			},
-				--
-				-- 			workspace = {
-				-- 				checkThirdParty = false,
-				-- 				library = vim.api.nvim_get_runtime_file("lua", true),
-				-- 			},
-				--
-				-- 			hint = {
-				-- 				enable = true,
-				-- 				setType = false,
-				-- 				paramType = true,
-				-- 				paramName = "Disable",
-				-- 				semicolon = "Disable",
-				-- 				arrayIndex = "Disable",
-				-- 			},
-				-- 		},
-				-- 	},
-				-- },
+				lua_ls = {
+					settings = {
+						Lua = {
+							runtime = {
+								version = "LuaJIT",
+							},
+
+							workspace = {
+								checkThirdParty = false,
+							},
+
+							hint = {
+								enable = true,
+								setType = false,
+								paramType = true,
+								paramName = "Disable",
+								semicolon = "Disable",
+								arrayIndex = "Disable",
+							},
+						},
+					},
+				},
 
 				-- emmet_ls = {
 				-- 	filetypes = {
@@ -218,8 +252,6 @@ return {
 		},
 
 		config = function(_, opts)
-			require("mason").setup()
-
 			require("mason-tool-installer").setup({
 				ensure_installed = {
 					"harper-ls",
@@ -228,7 +260,7 @@ return {
 					"shfmt",
 					"shellcheck",
 					-- "eslintd",
-					-- "lua_ls",
+					"lua-language-server",
 					"pyright",
 					"ty",
 					"vtsls",
@@ -293,6 +325,7 @@ return {
 					map("gw", lsp_utils.interactive_replace, "Replace interactive")
 
 					map("<leader>la", vim.lsp.buf.code_action, "Code Action")
+					map("<leader>lw", vim.lsp.buf.workspace_diagnostics, "Workspace Diagnostics")
 
 					map("K", function()
 						vim.lsp.buf.hover({
@@ -385,7 +418,6 @@ return {
 	-- autoformat
 	{
 		"stevearc/conform.nvim",
-		event = { "BufWritePre" },
 		cmd = { "ConformInfo" },
 		keys = {
 			{
@@ -402,13 +434,7 @@ return {
 			format_on_save = false,
 			formatters_by_ft = {
 				lua = { "stylua" },
-				python = function(bufnr)
-					if require("conform").get_formatter_info("ruff_format", bufnr).available then
-						return { "ruff_format" }
-					else
-						return { "isort", "black" }
-					end
-				end,
+				python = { "ruff_organize_imports", "ruff_format" },
 				svelte = { "prettier", stop_after_first = true },
 				css = { "prettier", stop_after_first = true },
 				html = { "prettier", stop_after_first = true },
@@ -416,7 +442,7 @@ return {
 				javascriptreact = { "prettier", stop_after_first = true },
 				typescript = { "prettier", stop_after_first = true },
 				typescriptreact = { "prettier", stop_after_first = true },
-				go = { "goimports", "gofmt" },
+				go = { "goimports", "gofumpt" },
 				json = { "prettier" },
 				jsonl = { "prettier" },
 				markdown = { "prettier" },
